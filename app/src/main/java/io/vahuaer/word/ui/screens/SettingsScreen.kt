@@ -131,7 +131,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "系统最短支持 15 分钟；省电策略可能让刷新稍有延迟。轻触小组件即可立即刷新。",
+                    text = "系统最短支持 15 分钟；省电策略可能让刷新稍有延迟。轻触小组件刷新，双击收藏当前句子。",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )

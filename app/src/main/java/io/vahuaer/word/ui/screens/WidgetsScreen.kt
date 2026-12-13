@@ -116,7 +116,7 @@ fun WidgetsScreen(
 
         item {
             Text(
-                text = "轻触桌面上的小组件即可换一句；自动刷新间隔在「设置」里调整。",
+                text = "轻触桌面上的小组件换一句，双击收藏当前句子；自动刷新间隔在「设置」里调整。",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant.copy(alpha = 0.8f),
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)

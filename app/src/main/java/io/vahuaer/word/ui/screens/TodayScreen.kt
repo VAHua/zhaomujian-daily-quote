@@ -340,7 +340,7 @@ private fun WidgetPromoCard(onOpenWidgets: () -> Unit) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "7 种样式 · 轻触桌面换一句",
+                    text = "7 种样式 · 轻触换句 · 双击收藏",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onPrimaryContainer.copy(alpha = 0.75f)
                 )

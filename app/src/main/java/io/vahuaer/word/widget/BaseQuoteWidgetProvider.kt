@@ -2,20 +2,12 @@
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
-import io.vahuaer.word.data.QuoteRepository
 import io.vahuaer.word.data.QuoteStore
 import io.vahuaer.word.data.SettingsStore
 import io.vahuaer.word.data.WidgetQuoteStore
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 abstract class BaseQuoteWidgetProvider : AppWidgetProvider() {
 
@@ -63,13 +55,12 @@ abstract class BaseQuoteWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_REFRESH -> {
-                val pendingResult = goAsync()
+            ACTION_TAP, ACTION_REFRESH -> {
                 val widgetId = intent.getIntExtra(
                     AppWidgetManager.EXTRA_APPWIDGET_ID,
                     -1
                 )
-                refreshFromNetwork(context, widgetId, pendingResult)
+                WidgetTapCoordinator.onTap(context, widgetId, style)
             }
 
             Intent.ACTION_CONFIGURATION_CHANGED -> {
@@ -78,43 +69,10 @@ abstract class BaseQuoteWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun refreshFromNetwork(
-        context: Context,
-        widgetId: Int,
-        pendingResult: BroadcastReceiver.PendingResult
-    ) {
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try {
-                val settings = SettingsStore(context).load()
-                val quote = QuoteRepository.fetch(settings.categories)
-                if (settings.syncWidgets) {
-                    QuoteStore(context).save(quote)
-                    withContext(Dispatchers.Main) {
-                        WidgetRenderer.updateAll(context)
-                    }
-                } else if (widgetId != -1) {
-                    WidgetQuoteStore(context).save(widgetId, quote)
-                    withContext(Dispatchers.Main) {
-                        WidgetRenderer.render(
-                            context,
-                            AppWidgetManager.getInstance(context),
-                            widgetId,
-                            style,
-                            quote
-                        )
-                    }
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "刷新失败，请检查网络", Toast.LENGTH_SHORT).show()
-                }
-            } finally {
-                pendingResult.finish()
-            }
-        }
-    }
-
     companion object {
+        const val ACTION_TAP = "io.vahuaer.word.action.TAP"
+
+        // Kept so pending intents created by older widget versions still work.
         const val ACTION_REFRESH = "io.vahuaer.word.action.REFRESH"
         private const val STALE_THRESHOLD_MS = 30 * 60 * 1000L
     }

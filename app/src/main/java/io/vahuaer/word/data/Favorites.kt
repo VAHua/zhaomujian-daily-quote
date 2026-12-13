@@ -44,6 +44,21 @@ class FavoriteStore(context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    /** Adds without removing an existing favorite. Returns true when newly added. */
+    fun add(quote: Quote): Boolean {
+        val items = load().toMutableList()
+        if (items.any { it.quote.text == quote.text }) return false
+        items.add(
+            0,
+            FavoriteQuote(
+                quote = quote,
+                savedAt = System.currentTimeMillis()
+            )
+        )
+        save(items)
+        return true
+    }
+
     /** Returns true when the quote is now favorited, false when it was removed. */
     fun toggle(quote: Quote): Boolean {
         val items = load().toMutableList()

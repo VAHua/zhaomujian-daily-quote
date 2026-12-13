@@ -73,6 +73,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Called when the app returns to the foreground: pick up background refreshes. */
     fun onResumed() {
+        favorites = favoriteStore.load()
         val latest = quoteStore.load()
         if (latest != null && latest.fetchedAt > quote.fetchedAt) {
             quote = latest

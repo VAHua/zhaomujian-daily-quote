@@ -159,9 +159,9 @@ object WidgetRenderer {
             )
         }
 
-        // No refresh icon anymore: tapping anywhere on the widget fetches a
-        // new sentence and updates every widget instance.
-        views.setOnClickPendingIntent(R.id.widget_root, refresh(context, widgetId, style))
+        // Single tap refreshes after the double-tap window; double tap
+        // favorites the sentence currently shown by this widget.
+        views.setOnClickPendingIntent(R.id.widget_root, tap(context, widgetId, style))
 
         manager.updateAppWidget(widgetId, views)
     }
@@ -206,14 +206,14 @@ object WidgetRenderer {
         }
     }
 
-    private fun refresh(
+    private fun tap(
         context: Context,
         widgetId: Int,
         style: WidgetStyle
     ): PendingIntent {
         val provider = providerFor(style)
         val intent = Intent(context, provider).apply {
-            action = BaseQuoteWidgetProvider.ACTION_REFRESH
+            action = BaseQuoteWidgetProvider.ACTION_TAP
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         }
         return PendingIntent.getBroadcast(
