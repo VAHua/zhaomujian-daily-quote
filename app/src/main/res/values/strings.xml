@@ -1,0 +1,24 @@
+﻿<resources>
+    <string name="app_name">朝暮笺</string>
+
+    <string name="daily_quote">每日一言</string>
+    <string name="brand">朝暮笺</string>
+    <string name="widget_sample_quote">山中何事？松花酿酒，春水煎茶。</string>
+    <string name="widget_sample_author">—— 张可久《人月圆》</string>
+    <string name="widget_sample_date">更新 12/13 20:14</string>
+
+    <string name="widget_classic_name">朝暮笺 · 经典</string>
+    <string name="widget_classic_desc">奶油纸感卡片，温柔耐看</string>
+    <string name="widget_ink_name">朝暮笺 · 墨色</string>
+    <string name="widget_ink_desc">墨底与鎏金细线，安静有分量</string>
+    <string name="widget_minimal_name">朝暮笺 · 极简</string>
+    <string name="widget_minimal_desc">轻薄留白，不抢壁纸风头</string>
+    <string name="widget_gradient_name">朝暮笺 · 流光</string>
+    <string name="widget_gradient_desc">流动的紫蓝色，适合年轻一点的桌面</string>
+    <string name="widget_paper_name">朝暮笺 · 宣纸</string>
+    <string name="widget_paper_desc">宣纸与朱砂印章，像一页旧书</string>
+    <string name="widget_glass_name">朝暮笺 · 玻璃</string>
+    <string name="widget_glass_desc">深色半透明，百搭壁纸</string>
+    <string name="widget_transparent_name">朝暮笺 · 透明</string>
+    <string name="widget_transparent_desc">纯透明，轻触即可换一句</string>
+</resources>
