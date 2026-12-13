@@ -173,6 +173,10 @@ app/src/main/java/io/vahuaer/word/
 
 可直接安装的 debug APK：[GitHub Releases](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)。
 
+## 支持这个项目
+
+如果朝暮笺帮到了你，欢迎点一个 ⭐ Star、分享给朋友，或通过 App 的关于页请作者喝一杯咖啡。
+
 ## 接口
 
 - [Hitokoto 一言](https://hitokoto.cn)：`https://v1.hitokoto.cn/?encode=json&charset=utf-8&c=d&c=i`
