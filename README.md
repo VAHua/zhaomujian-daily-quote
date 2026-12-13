@@ -7,6 +7,8 @@
 - 应用名：**朝暮笺**
 - 包名：`io.vahuaer.word`
 - 作者：**酷安：苏格拉没有底寻雾启示**
+- GitHub：[VAHua/zhaomujian-daily-quote](https://github.com/VAHua/zhaomujian-daily-quote)
+- 下载：[最新 APK Release](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)
 
 ## 预览
 
@@ -164,7 +166,7 @@ app/src/main/java/io/vahuaer/word/
 
 > 构建需要 JDK 17。如果系统默认 JDK 不是 17，请在 Android Studio 的 Gradle JDK 中选择 17，或设置 `JAVA_HOME` 后再执行构建。
 
-可直接安装的 debug APK 见 GitHub Releases 页面（发布后更新下载链接）。
+可直接安装的 debug APK：[GitHub Releases](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)。
 
 ## 接口
 
