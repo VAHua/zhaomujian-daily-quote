@@ -1,8 +1,13 @@
 ﻿# 朝暮笺 · A Word｜一言 · 每日一句 · 每日一言 · 桌面小组件
 
+[![Download APK](https://img.shields.io/badge/Download-APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)
+[![GitHub stars](https://img.shields.io/github/stars/VAHua/zhaomujian-daily-quote?style=social)](https://github.com/VAHua/zhaomujian-daily-quote)
+
 一个以「每日一言」为主题的 Android 应用：Material 3 风格、接入 Hitokoto 公共接口，提供 **7 种桌面小组件**（含纯透明、可自定义文字颜色与对齐的样式），支持定时自动刷新，也支持轻触桌面组件换句。
 
 > 关键词：一言、每日一句、每日一言、每日文案、句子收藏、Android 桌面小组件、Hitokoto、Jetpack Compose、Material 3。
+>
+> English: A Material 3 Android daily-quote app with 7 home-screen widgets, Hitokoto API, local favorites, and customizable typography. Daily Quote · Android Widgets · Jetpack Compose.
 
 - 应用名：**朝暮笺**
 - 包名：`io.vahuaer.word`
