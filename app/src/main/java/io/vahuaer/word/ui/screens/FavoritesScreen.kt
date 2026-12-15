@@ -1,8 +1,6 @@
 package io.vahuaer.word.ui.screens
 
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,35 +14,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.vahuaer.word.data.FavoriteQuote
 import io.vahuaer.word.ui.AppViewModel
+import io.vahuaer.word.ui.components.HairlineBox
+import io.vahuaer.word.ui.components.SpineButton
+import io.vahuaer.word.ui.components.SpineButtonStyle
+import io.vahuaer.word.ui.components.SpineIconBox
+import io.vahuaer.word.ui.components.SpineScreenHeader
+import io.vahuaer.word.ui.theme.SpineStillDimens
+import io.vahuaer.word.ui.theme.SpineTheme
 
 @Composable
 fun FavoritesScreen(
@@ -52,96 +48,87 @@ fun FavoritesScreen(
     onOpenToday: () -> Unit,
     onMessage: (String) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = SpineTheme.colors
+    val type = SpineTheme.type
     val favorites = viewModel.favorites
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(
+            start = SpineStillDimens.margin,
+            end = SpineStillDimens.margin,
+            top = 8.dp,
+            bottom = 26.dp
+        )
     ) {
         item {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "收藏夹",
-                        style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
-                        color = colors.onBackground
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "把喜欢的句子留在这里。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-                if (favorites.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .background(colors.primaryContainer, CircleShape)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+            SpineScreenHeader(
+                title = "收藏",
+                meta = "本地收藏 · 仅存本机 · 最多 200 条",
+                trailing = {
+                    HairlineBox(
+                        modifier = Modifier.size(SpineStillDimens.iconBox),
+                        contentPadding = PaddingValues(0.dp)
                     ) {
-                        Text(
-                            text = "${favorites.size} 句",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.onPrimaryContainer
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = favorites.size.toString().padStart(2, '0'),
+                                style = type.dataLarge,
+                                color = if (favorites.isEmpty()) colors.pewter else colors.ink
+                            )
+                        }
                     }
                 }
-            }
+            )
+            Spacer(Modifier.height(16.dp))
         }
 
         if (favorites.isEmpty()) {
             item {
-                Card(
+                HairlineBox(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(containerColor = colors.surface),
-                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    contentPadding = PaddingValues(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 30.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .background(colors.primaryContainer, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.FavoriteBorder,
-                                contentDescription = null,
-                                tint = colors.primary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-                        Spacer(Modifier.height(14.dp))
+                    Column {
+                        Text(
+                            text = "ARCHIVE · 000",
+                            style = type.data,
+                            color = colors.pewter
+                        )
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = "还没有收藏",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.onSurface
+                            style = type.rowTitle,
+                            color = colors.ink
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             text = "遇到喜欢的句子，点一下小爱心，它就会留在这里。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                            style = type.body,
+                            color = colors.graphite
                         )
-                        Spacer(Modifier.height(18.dp))
-                        FilledTonalButton(onClick = onOpenToday) {
-                            Text("去今日看看")
-                        }
+                        Spacer(Modifier.height(16.dp))
+                        SpineButton(
+                            text = "去今日看看",
+                            onClick = onOpenToday,
+                            style = SpineButtonStyle.Secondary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
         } else {
-            items(favorites, key = { it.quote.text }) { favorite ->
-                FavoriteCard(
+            itemsIndexed(
+                items = favorites,
+                key = { _, favorite -> favorite.quote.text }
+            ) { index, favorite ->
+                FavoriteRow(
+                    index = index,
                     favorite = favorite,
                     onCopy = {
                         clipboard.setText(AnnotatedString(favorite.quote.shareText()))
@@ -149,7 +136,7 @@ fun FavoritesScreen(
                     },
                     onShare = {
                         val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
+                            this.type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, favorite.quote.shareText())
                         }
                         runCatching {
@@ -166,13 +153,12 @@ fun FavoritesScreen(
             }
 
             item {
+                Spacer(Modifier.height(16.dp))
                 Text(
                     text = "收藏只保存在本机，不会上传服务器。",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = type.data,
+                    color = colors.pewter,
                     textAlign = TextAlign.Center
                 )
             }
@@ -181,72 +167,79 @@ fun FavoritesScreen(
 }
 
 @Composable
-private fun FavoriteCard(
+private fun FavoriteRow(
+    index: Int,
     favorite: FavoriteQuote,
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surface),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(Modifier.padding(20.dp)) {
-            Text(
-                text = favorite.quote.text,
-                fontFamily = FontFamily.Serif,
-                fontSize = 19.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight.Medium,
-                color = colors.onSurface,
-                maxLines = 8,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = favorite.quote.attribution(),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.End
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "收藏于 ${favorite.savedLabel()}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant.copy(alpha = 0.7f)
+    val colors = SpineTheme.colors
+    val type = SpineTheme.type
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawLine(
+                    color = colors.silver,
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = SpineStillDimens.hairline.toPx()
                 )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onCopy) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = "复制",
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(onClick = onShare) {
-                    Icon(
-                        imageVector = Icons.Outlined.Share,
-                        contentDescription = "分享",
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        imageVector = Icons.Filled.Favorite,
-                        contentDescription = "取消收藏",
-                        tint = colors.tertiary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
             }
+            .padding(vertical = 14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "NO. ${(index + 1).toString().padStart(2, '0')}",
+                style = type.data,
+                color = colors.pewter
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "收藏于 ${favorite.savedLabel()}",
+                style = type.data,
+                color = colors.pewter
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = favorite.quote.text,
+            style = type.quoteBody,
+            color = colors.ink,
+            maxLines = 8,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = favorite.quote.attribution(),
+            style = type.meta,
+            color = colors.graphite
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SpineIconBox(
+                icon = Icons.Outlined.ContentCopy,
+                contentDescription = "复制",
+                onClick = onCopy
+            )
+            SpineIconBox(
+                icon = Icons.Outlined.Share,
+                contentDescription = "分享",
+                onClick = onShare
+            )
+            SpineIconBox(
+                icon = Icons.Filled.Favorite,
+                contentDescription = "取消收藏",
+                onClick = onRemove,
+                selected = true,
+                borderColor = colors.ink,
+                iconTint = colors.ink
+            )
         }
     }
 }

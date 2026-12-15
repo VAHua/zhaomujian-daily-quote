@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_background">#15120E</color>
+    <color name="app_background">#161616</color>
     <color name="widget_minimal_text">#F5F0E6</color>
     <color name="widget_minimal_sub">#B9AE9E</color>
     <color name="widget_minimal_shadow">#66000000</color>

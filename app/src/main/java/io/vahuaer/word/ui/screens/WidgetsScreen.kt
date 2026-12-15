@@ -1,8 +1,8 @@
 ﻿package io.vahuaer.word.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,17 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -47,6 +43,12 @@ import androidx.compose.ui.unit.sp
 import io.vahuaer.word.data.Quote
 import io.vahuaer.word.data.QuoteAlignment
 import io.vahuaer.word.ui.AppViewModel
+import io.vahuaer.word.ui.components.HairlineBox
+import io.vahuaer.word.ui.components.SpineButton
+import io.vahuaer.word.ui.components.SpineButtonStyle
+import io.vahuaer.word.ui.components.SpineScreenHeader
+import io.vahuaer.word.ui.theme.SpineStillDimens
+import io.vahuaer.word.ui.theme.SpineTheme
 import io.vahuaer.word.widget.WidgetStyle
 import io.vahuaer.word.widget.requestPinWidget
 
@@ -55,52 +57,57 @@ fun WidgetsScreen(
     viewModel: AppViewModel,
     onMessage: (String) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = SpineTheme.colors
+    val type = SpineTheme.type
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(
+            start = SpineStillDimens.margin,
+            end = SpineStillDimens.margin,
+            top = 8.dp,
+            bottom = 26.dp
+        )
     ) {
         item {
-            Text(
-                text = "桌面小组件",
-                style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
-                color = colors.onBackground
+            SpineScreenHeader(
+                title = "小组件",
+                meta = "7 种样式 · 轻触换句 · 双击收藏",
+                trailing = {
+                    HairlineBox(
+                        modifier = Modifier.size(SpineStillDimens.iconBox),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Widgets,
+                                contentDescription = null,
+                                tint = colors.ink,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
             )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "挑一种语气，让一句话陪你一整天。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
-            )
-        }
-
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colors.secondaryContainer)
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Widgets,
-                    contentDescription = null,
-                    tint = colors.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.height(18.dp))
+            HairlineBox(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "点「添加」直接钉到桌面；也可以长按桌面空白处，从小组件列表里选择。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSecondaryContainer
+                    style = type.bodySmall,
+                    color = colors.graphite
                 )
             }
+            Spacer(Modifier.height(SpineStillDimens.sectionGap))
         }
 
-        items(WidgetStyle.entries, key = { it.key }) { style ->
-            WidgetStyleCard(
+        itemsIndexed(
+            items = WidgetStyle.entries,
+            key = { _, style -> style.key }
+        ) { index, style ->
+            WidgetStyleSection(
+                index = index,
                 style = style,
                 quote = viewModel.quote,
                 showSource = viewModel.settings.showSource,
@@ -112,21 +119,26 @@ fun WidgetsScreen(
                 textShadow = viewModel.settings.textShadow,
                 onMessage = onMessage
             )
+            if (index != WidgetStyle.entries.lastIndex) {
+                Spacer(Modifier.height(SpineStillDimens.sectionGap))
+            }
         }
 
         item {
+            Spacer(Modifier.height(22.dp))
             Text(
                 text = "轻触桌面上的小组件换一句，双击收藏当前句子；自动刷新间隔在「设置」里调整。",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant.copy(alpha = 0.8f),
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                modifier = Modifier.fillMaxWidth(),
+                style = type.bodySmall,
+                color = colors.graphite
             )
         }
     }
 }
 
 @Composable
-private fun WidgetStyleCard(
+private fun WidgetStyleSection(
+    index: Int,
     style: WidgetStyle,
     quote: Quote,
     showSource: Boolean,
@@ -138,18 +150,43 @@ private fun WidgetStyleCard(
     textShadow: Boolean,
     onMessage: (String) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = SpineTheme.colors
+    val type = SpineTheme.type
     val context = LocalContext.current
     val label = stringResource(style.labelRes)
+    val description = stringResource(style.descriptionRes)
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surface),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Text(
+                text = (index + 1).toString().padStart(2, '0'),
+                style = type.data,
+                color = colors.pewter
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = label,
+                style = type.rowTitle,
+                color = colors.ink,
+                modifier = Modifier.weight(1f),
+                maxLines = 1
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = style.key.uppercase(),
+                style = type.data,
+                color = colors.pewter,
+                maxLines = 1
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        HairlineBox(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(10.dp)
+        ) {
             WidgetMiniPreview(
                 style = style,
                 quote = quote,
@@ -160,54 +197,36 @@ private fun WidgetStyleCard(
                 quoteTextSizeSp = quoteTextSizeSp,
                 metaTextSizeSp = metaTextSizeSp,
                 textShadow = textShadow,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 14.dp, end = 14.dp, top = 14.dp)
+                modifier = Modifier.fillMaxWidth()
             )
-            Row(
-                modifier = Modifier.padding(start = 20.dp, end = 14.dp, top = 14.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.onSurface,
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Medium
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = description,
+                style = type.bodySmall,
+                color = colors.graphite,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(12.dp))
+            SpineButton(
+                text = "添加",
+                onClick = {
+                    val success = requestPinWidget(context, style)
+                    onMessage(
+                        if (success) {
+                            "请在桌面确认添加「$label」"
+                        } else {
+                            "当前桌面不支持一键添加，请长按桌面空白处添加"
+                        }
                     )
-                    Text(
-                        text = stringResource(style.descriptionRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                FilledTonalButton(
-                    onClick = {
-                        val success = requestPinWidget(context, style)
-                        onMessage(
-                            if (success) {
-                                "请在桌面确认添加「$label」"
-                            } else {
-                                "当前桌面不支持一键添加，请长按桌面空白处添加"
-                            }
-                        )
-                    },
-                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text("添加")
-                }
-            }
+                },
+                style = SpineButtonStyle.Secondary,
+                modifier = Modifier.width(92.dp)
+            )
         }
     }
 }
@@ -236,10 +255,10 @@ private fun WidgetMiniPreview(
     textShadow: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val isTransparent = style == WidgetStyle.TRANSPARENT
+    val shape = if (isTransparent) RoundedCornerShape(0.dp) else RoundedCornerShape(18.dp)
     val look = previewLook(style, transparentTextColor)
     val author = quote.attribution()
-    val isTransparent = style == WidgetStyle.TRANSPARENT
     val textAlign = quoteAlignment.toTextAlign()
     val quoteFontSize = if (quoteTextSizeSp > 0) {
         (quoteTextSizeSp * 0.8f).coerceIn(9f, 17f).sp
@@ -252,7 +271,7 @@ private fun WidgetMiniPreview(
         8.sp
     }
     val previewShadow = if (textShadow) {
-        androidx.compose.ui.graphics.Shadow(
+        Shadow(
             color = Color.Black.copy(alpha = 0.5f),
             offset = androidx.compose.ui.geometry.Offset(0f, 1f),
             blurRadius = 4f
@@ -292,7 +311,7 @@ private fun WidgetMiniPreview(
                             top = if (showDate) 12.dp else 0.dp,
                             bottom = if (showSource) 12.dp else 0.dp
                         ),
-                    style = MaterialTheme.typography.bodyMedium.copy(
+                    style = androidx.compose.material3.LocalTextStyle.current.copy(
                         shadow = previewShadow
                     ),
                     fontFamily = FontFamily.Serif,
@@ -309,7 +328,7 @@ private fun WidgetMiniPreview(
                         modifier = Modifier
                             .align(authorAlignment)
                             .fillMaxWidth(),
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        style = androidx.compose.material3.LocalTextStyle.current.copy(
                             shadow = previewShadow
                         ),
                         fontSize = metaFontSize,
@@ -320,7 +339,7 @@ private fun WidgetMiniPreview(
                     )
                 }
             }
-            return@Box
+            return
         }
 
         Column(Modifier.fillMaxSize()) {
@@ -371,7 +390,7 @@ private fun WidgetMiniPreview(
             Text(
                 text = quote.text,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium.copy(
+                style = androidx.compose.material3.LocalTextStyle.current.copy(
                     shadow = previewShadow
                 ),
                 fontFamily = if (look.serif) FontFamily.Serif else FontFamily.SansSerif,
@@ -407,7 +426,7 @@ private fun QuoteAlignment.toTextAlign(): TextAlign = when (this) {
 
 @Composable
 private fun previewLook(style: WidgetStyle, transparentTextColor: Int): PreviewLook {
-    val scheme = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
     val transparentText = Color(transparentTextColor)
     return when (style) {
         WidgetStyle.CLASSIC -> PreviewLook(
@@ -439,15 +458,15 @@ private fun previewLook(style: WidgetStyle, transparentTextColor: Int): PreviewL
         WidgetStyle.MINIMAL -> PreviewLook(
             background = Brush.linearGradient(
                 listOf(
-                    scheme.surface.copy(alpha = 0.88f),
-                    scheme.surface.copy(alpha = 0.76f)
+                    if (dark) Color(0xD115120E) else Color(0xD1FAF6EE),
+                    if (dark) Color(0xD115120E) else Color(0xD1FAF6EE)
                 )
             ),
-            border = scheme.outlineVariant.copy(alpha = 0.7f),
-            title = scheme.onSurfaceVariant,
-            text = scheme.onSurface,
-            sub = scheme.onSurfaceVariant,
-            accent = scheme.onSurfaceVariant,
+            border = if (dark) Color(0x40FFFFFF) else Color(0x66D7C8B7),
+            title = if (dark) Color(0xFFB9AE9E) else Color(0xFF74695B),
+            text = if (dark) Color(0xFFF5F0E6) else Color(0xFF2A2620),
+            sub = if (dark) Color(0xFFB9AE9E) else Color(0xFF74695B),
+            accent = if (dark) Color(0xFFB9AE9E) else Color(0xFF74695B),
             serif = true,
             label = "朝暮笺"
         )
@@ -495,11 +514,11 @@ private fun previewLook(style: WidgetStyle, transparentTextColor: Int): PreviewL
             val lightText = transparentText.luminance() > 0.5f
             val wallpaper = if (lightText) {
                 Brush.linearGradient(
-                    listOf(Color(0xFF5A6478), Color(0xFF20242E))
+                    listOf(Color(0xFF5A5A5A), Color(0xFF1C1C1C))
                 )
             } else {
                 Brush.linearGradient(
-                    listOf(Color(0xFFE9E3D6), Color(0xFFC7D2DE))
+                    listOf(Color(0xFFD9D9D7), Color(0xFF8E8F8E))
                 )
             }
             PreviewLook(

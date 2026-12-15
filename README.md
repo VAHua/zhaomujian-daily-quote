@@ -3,11 +3,11 @@
 [![Download APK](https://img.shields.io/badge/Download-APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)
 [![GitHub stars](https://img.shields.io/github/stars/VAHua/zhaomujian-daily-quote?style=social)](https://github.com/VAHua/zhaomujian-daily-quote)
 
-一个以「每日一言」为主题的 Android 应用：Material 3 风格、接入 Hitokoto 公共接口，提供 **7 种桌面小组件**（含纯透明、可自定义文字颜色与对齐的样式），支持定时自动刷新，也支持轻触桌面组件换句。
+一个以「每日一言」为主题的 Android 应用：**Spine Still 银盐档案风格**（冷灰纸感、全高竖向书脊、黑白颗粒剧照、零圆角发丝框与菱形 NOW PLAYING 徽章）、接入 Hitokoto 公共接口，提供 **7 种桌面小组件**（含纯透明、可自定义文字颜色与对齐的样式），支持定时自动刷新，也支持轻触桌面组件换句。
 
-> 关键词：一言、每日一句、每日一言、每日文案、句子收藏、Android 桌面小组件、Hitokoto、Jetpack Compose、Material 3。
+> 关键词：一言、每日一句、每日一言、每日文案、句子收藏、Android 桌面小组件、Hitokoto、Jetpack Compose、Spine Still。
 >
-> English: A Material 3 Android daily-quote app with 7 home-screen widgets, Hitokoto API, local favorites, and customizable typography. Daily Quote · Android Widgets · Jetpack Compose.
+> English: A Spine Still archive-style Android daily-quote app with 7 home-screen widgets, Hitokoto API, local favorites, and customizable typography. Daily Quote · Android Widgets · Jetpack Compose.
 
 - 应用名：**朝暮笺**
 - 包名：`io.vahuaer.word`
@@ -51,13 +51,14 @@
 - **一键钉到桌面**：小组件页点「添加」，部分桌面也支持长按空白处添加
 - **离线兜底**：网络不可用时展示内置古诗词，联网后自动更新
 - **关于页**：应用图标、版本、作者、数据来源，以及微信 / 支付宝资助入口
-- **Material 3**：暖纸色 + 墨色主题，自动跟随系统深色模式；衬线排版
+- **Spine Still 档案风格**：冷灰纸色 + 黑白颗粒剧照、全高竖向书脊、零圆角 1pt 石墨发丝框、方形按压反馈与菱形 NOW PLAYING 徽章；自动跟随系统深色模式
+- **统一设计 Token**：颜色、字体、字号、间距、圆角、描边与动效集中在 `SpineStillTokens.kt`，页面与组件统一读取
 
 ## 技术栈
 
 | 层 | 选型 |
 | --- | --- |
-| 语言 / UI | Kotlin + Jetpack Compose + Material 3 |
+| 语言 / UI | Kotlin + Jetpack Compose + Material 3（Spine Still 自定义设计系统） |
 | 小组件 | 原生 `RemoteViews` + 7 个 `AppWidgetProvider` |
 | 定时任务 | WorkManager（PeriodicWorkRequest） |
 | 数据 | SharedPreferences 缓存 + 设置存储 |
@@ -82,7 +83,7 @@
 
 在「设置 → 透明组件文字颜色」中选择预设色，或打开 RGB 调色盘自定义。设置会立即同步到桌面上所有透明组件。作者与更新时间会跟随文字颜色，并受「小组件显示」中的两个开关控制。深色壁纸建议浅色字，浅色壁纸建议深色字。
 
-> 小组件的点击动作用于换句；需要打开应用请点桌面上的「朝暮笺」图标。
+> 轻触小组件换一句，300ms 内再次轻触即双击收藏当前句子；需要打开应用请点桌面上的「朝暮笺」图标。
 
 ## 收藏
 
@@ -137,9 +138,10 @@ app/src/main/java/io/vahuaer/word/
 │   └── Favorites.kt            # 本地收藏存储
 ├── ui/
 │   ├── AppViewModel.kt
-│   ├── AWordRoot.kt            # 底部导航、关于页切换
+│   ├── AWordRoot.kt            # 竖向书脊、底部导航、左右滑动、关于页切换
+│   ├── components/             # 发丝框、按钮、选择框、开关、滑块、剧照、菱形徽章
 │   ├── screens/                # 今日、收藏、小组件、设置、关于
-│   └── theme/                  # 自定义 Material 3 色板与字体
+│   └── theme/                  # SpineStillTokens.kt 统一 Token 与主题入口
 ├── widget/
 │   ├── WidgetStyle.kt          # 7 种样式元数据
 │   ├── Providers.kt            # 7 个 AppWidgetProvider
@@ -149,6 +151,17 @@ app/src/main/java/io/vahuaer/word/
 │   └── WidgetPin.kt            # requestPinAppWidget
 └── work/RefreshWorker.kt       # 周期刷新任务
 ```
+
+## 设计系统
+
+界面遵循 **Spine Still** 银盐档案风格（规范见根目录 [`DESIGN.md`](DESIGN.md)）：
+
+- 所有界面保留左侧 40dp 全高竖向书脊，包含顶部小菱形、0.75dp 墨色竖线与竖排刊名
+- 今日页使用程序化生成的黑白颗粒剧照，带暗角与唯一一枚 `NOW / PLAYING` 菱形徽章；换句时剧照构图随之变化
+- 冷灰画布 `#EBEAE8` / 深色 `#161616`，仅用墨色、石墨、锡灰、银灰的明度层级，不引入彩色强调色
+- 标题使用粗窄体大写，事实与元数据使用小号无衬线体与等宽数字；正文保持常规句式大小写
+- 全界面零圆角、零投影：1dp 石墨发丝框、0.5dp 银灰分隔线、按压时填充 Well 色或反色
+- 颜色、排版、间距、描边与动效 Token 统一维护在 `app/src/main/java/io/vahuaer/word/ui/theme/SpineStillTokens.kt`，各页面与小组件预览共享同一套组件
 
 ## 支持作者
 
