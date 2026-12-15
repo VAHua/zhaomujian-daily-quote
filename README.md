@@ -3,7 +3,7 @@
 [![Download APK](https://img.shields.io/badge/Download-APK-brightgreen?style=for-the-badge&logo=android)](https://github.com/VAHua/zhaomujian-daily-quote/releases/latest)
 [![GitHub stars](https://img.shields.io/github/stars/VAHua/zhaomujian-daily-quote?style=social)](https://github.com/VAHua/zhaomujian-daily-quote)
 
-一个以「每日一言」为主题的 Android 应用：**Spine Still 银盐档案风格**（冷灰纸感、全高竖向书脊、黑白颗粒剧照、零圆角发丝框与菱形 NOW PLAYING 徽章）、接入 Hitokoto 公共接口，提供 **7 种桌面小组件**（含纯透明、可自定义文字颜色与对齐的样式），支持定时自动刷新，也支持轻触桌面组件换句。
+一个以「每日一言」为主题的 Android 应用：**Spine Still 银盐档案风格**（冷灰纸感、全高竖向书脊、黑白颗粒剧照、零圆角发丝框与菱形 NOW PLAYING 徽章）、接入 Hitokoto 公共接口，提供 **7 种桌面小组件**（含纯透明、可自定义文字颜色与对齐的样式），支持定时自动刷新，也支持轻触桌面组件换句，并会自动检查 GitHub Release 新版本。
 
 > 关键词：一言、每日一句、每日一言、每日文案、句子收藏、Android 桌面小组件、Hitokoto、Jetpack Compose、Spine Still。
 >
@@ -46,6 +46,7 @@
 - **左右滑动切换**：在页面空白处左右滑动即可切换今日 / 收藏 / 小组件 / 设置
 - **轻量动效**：换句滑动淡入、页面切换、按压反馈，减少生硬切换
 - **自动定时刷新**：15 分钟 / 30 分钟 / 1 小时 / 3 小时 / 6 小时 / 12 小时 / 24 小时
+- **自动检查更新**：启动时自动请求 GitHub 最新 Release，与当前版本号比较；发现新版本时弹出提示并可前往下载 APK。「设置 → 软件更新」与「关于」页也支持手动检查更新，已是最新版本或网络失败都有明确状态提示
 - **内容筛选**：文学、诗词、哲学、影视、网易云、动画、游戏、网络
 - **显示开关**：作者出处、更新时间对所有样式生效（包括透明样式）
 - **一键钉到桌面**：小组件页点「添加」，部分桌面也支持长按空白处添加
@@ -135,6 +136,7 @@ app/src/main/java/io/vahuaer/word/
 │   ├── Quote.kt                # 句子、设置、离线句子
 │   ├── QuoteRepository.kt      # Hitokoto 请求
 │   ├── Stores.kt               # 缓存 / 设置 SharedPreferences
+│   ├── Updates.kt              # GitHub Release 更新检测与记录
 │   └── Favorites.kt            # 本地收藏存储
 ├── ui/
 │   ├── AppViewModel.kt

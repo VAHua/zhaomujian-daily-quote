@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.vahuaer.word.BuildConfig
 import io.vahuaer.word.ui.components.SpineRail
 import io.vahuaer.word.ui.components.SpineTabBar
 import io.vahuaer.word.ui.components.SpineTabItem
@@ -55,7 +56,9 @@ import io.vahuaer.word.ui.screens.AboutScreen
 import io.vahuaer.word.ui.screens.FavoritesScreen
 import io.vahuaer.word.ui.screens.SettingsScreen
 import io.vahuaer.word.ui.screens.TodayScreen
+import io.vahuaer.word.ui.screens.UpdateDialog
 import io.vahuaer.word.ui.screens.WidgetsScreen
+import io.vahuaer.word.ui.screens.rememberUpdateOpener
 import io.vahuaer.word.ui.theme.SpineStillDimens
 import io.vahuaer.word.ui.theme.SpineStillMotion
 import io.vahuaer.word.ui.theme.SpineTheme
@@ -82,6 +85,7 @@ fun AWordRoot(viewModel: AppViewModel = viewModel()) {
     val showMessage: (String) -> Unit = { message ->
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
+    val openUpdateDownload = rememberUpdateOpener(showMessage)
 
     LaunchedEffect(viewModel.error) {
         val message = viewModel.error
@@ -143,6 +147,7 @@ fun AWordRoot(viewModel: AppViewModel = viewModel()) {
                 ) {
                     if (showAbout) {
                         AboutScreen(
+                            viewModel = viewModel,
                             onBack = { showAbout = false },
                             onMessage = showMessage
                         )
@@ -186,7 +191,8 @@ fun AWordRoot(viewModel: AppViewModel = viewModel()) {
 
                                 Tab.SETTINGS -> SettingsScreen(
                                     viewModel = viewModel,
-                                    onOpenAbout = { showAbout = true }
+                                    onOpenAbout = { showAbout = true },
+                                    onMessage = showMessage
                                 )
                             }
                         }
@@ -235,6 +241,21 @@ fun AWordRoot(viewModel: AppViewModel = viewModel()) {
                     color = colors.onInk
                 )
             }
+        }
+
+        if (viewModel.showUpdateDialog) {
+            UpdateDialog(
+                currentVersion = BuildConfig.VERSION_NAME,
+                checking = viewModel.updateChecking,
+                latest = viewModel.latestRelease,
+                error = viewModel.updateError,
+                onDismiss = viewModel::dismissUpdateDialog,
+                onRetry = { viewModel.checkForUpdates() },
+                onDownload = { update ->
+                    openUpdateDownload(update)
+                    viewModel.dismissUpdateDialog()
+                }
+            )
         }
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.vahuaer.word.BuildConfig
 import io.vahuaer.word.R
+import io.vahuaer.word.ui.AppViewModel
 import io.vahuaer.word.ui.components.HairlineBox
 import io.vahuaer.word.ui.components.SpineButton
 import io.vahuaer.word.ui.components.SpineButtonStyle
@@ -53,6 +54,7 @@ import io.vahuaer.word.ui.theme.SpineTheme
 
 @Composable
 fun AboutScreen(
+    viewModel: AppViewModel,
     onBack: () -> Unit,
     onMessage: (String) -> Unit
 ) {
@@ -60,6 +62,7 @@ fun AboutScreen(
     val colors = SpineTheme.colors
     val type = SpineTheme.type
     val uriHandler = LocalUriHandler.current
+    val openUpdateDownload = rememberUpdateOpener(onMessage)
     var selectedChannelName by rememberSaveable {
         mutableStateOf(SupportChannel.WECHAT.name)
     }
@@ -330,6 +333,18 @@ fun AboutScreen(
                     )
                 }
             }
+        }
+
+        Spacer(Modifier.height(SpineStillDimens.sectionGap))
+
+        SpineSectionHeader(index = "04", title = "软件更新", meta = "UPDATE")
+        Spacer(Modifier.height(8.dp))
+        HairlineBox(modifier = Modifier.fillMaxWidth()) {
+            UpdateSectionBody(
+                viewModel = viewModel,
+                currentVersion = BuildConfig.VERSION_NAME,
+                onOpenDownload = openUpdateDownload
+            )
         }
 
         Spacer(Modifier.height(20.dp))

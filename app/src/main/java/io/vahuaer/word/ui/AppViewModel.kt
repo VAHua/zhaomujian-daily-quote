@@ -7,12 +7,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.vahuaer.word.BuildConfig
+import io.vahuaer.word.data.AppUpdate
 import io.vahuaer.word.data.FavoriteStore
 import io.vahuaer.word.data.Quote
 import io.vahuaer.word.data.QuoteAlignment
 import io.vahuaer.word.data.QuoteRepository
 import io.vahuaer.word.data.QuoteStore
 import io.vahuaer.word.data.SettingsStore
+import io.vahuaer.word.data.UpdateRepository
+import io.vahuaer.word.data.UpdateStore
 import io.vahuaer.word.data.WidgetQuoteStore
 import io.vahuaer.word.data.WidgetSettings
 import io.vahuaer.word.widget.WidgetRenderer
@@ -26,6 +30,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val quoteStore = QuoteStore(application)
     private val settingsStore = SettingsStore(application)
     private val favoriteStore = FavoriteStore(application)
+    private val updateStore = UpdateStore(application)
     private val cachedAtStart = quoteStore.load()
 
     var favorites by mutableStateOf(favoriteStore.load())
@@ -43,10 +48,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var error by mutableStateOf<String?>(null)
         private set
 
+    var updateChecking by mutableStateOf(false)
+        private set
+
+    var latestRelease by mutableStateOf<AppUpdate?>(null)
+        private set
+
+    var updateError by mutableStateOf<String?>(null)
+        private set
+
+    var showUpdateDialog by mutableStateOf(false)
+        private set
+
+    var lastUpdateCheckAt by mutableStateOf(updateStore.lastCheckedAt())
+        private set
+
     init {
         if (cachedAtStart == null || isStale(cachedAtStart.fetchedAt)) {
             refresh()
         }
+        autoCheckForUpdates(force = true)
     }
 
     fun refresh() {
@@ -80,6 +101,57 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (isStale(quote.fetchedAt)) {
             refresh()
+        }
+        autoCheckForUpdates(force = false)
+    }
+
+    /** Manual check, triggered from the update panel or dialog retry button. */
+    fun checkForUpdates() {
+        runUpdateCheck(manual = true)
+    }
+
+    fun dismissUpdateDialog() {
+        showUpdateDialog = false
+        val latest = latestRelease ?: return
+        if (UpdateRepository.isNewer(latest.version, BuildConfig.VERSION_NAME)) {
+            updateStore.saveDismissedVersion(latest.version)
+        }
+    }
+
+    private fun autoCheckForUpdates(force: Boolean) {
+        if (!force) {
+            val elapsed = System.currentTimeMillis() - lastUpdateCheckAt
+            if (elapsed in 0 until AUTO_RESUME_CHECK_INTERVAL_MS) return
+        }
+        runUpdateCheck(manual = false)
+    }
+
+    private fun runUpdateCheck(manual: Boolean) {
+        if (updateChecking) {
+            if (manual) showUpdateDialog = true
+            return
+        }
+        if (manual) showUpdateDialog = true
+        updateChecking = true
+        updateError = null
+        viewModelScope.launch {
+            try {
+                val found = UpdateRepository.fetchLatest()
+                latestRelease = found
+                updateError = null
+                val newer = UpdateRepository.isNewer(found.version, BuildConfig.VERSION_NAME)
+                if (newer && !manual && updateStore.dismissedVersion() != found.version) {
+                    showUpdateDialog = true
+                }
+            } catch (_: Exception) {
+                updateError = "无法连接 GitHub Release，请检查网络后重试"
+                if (manual) showUpdateDialog = true
+            } finally {
+                updateChecking = false
+                val checkedAt = System.currentTimeMillis()
+                lastUpdateCheckAt = checkedAt
+                updateStore.saveLastCheckedAt(checkedAt)
+            }
         }
     }
 
@@ -197,5 +269,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun isStale(fetchedAt: Long): Boolean {
         val maxAgeMinutes = settings.intervalMinutes.coerceAtLeast(15)
         return System.currentTimeMillis() - fetchedAt > maxAgeMinutes * 60_000L
+    }
+
+    private companion object {
+        const val AUTO_RESUME_CHECK_INTERVAL_MS = 30 * 60 * 1000L
     }
 }

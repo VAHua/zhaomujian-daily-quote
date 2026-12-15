@@ -41,5 +41,6 @@ jobs:
             - 全新 Spine Still 银盐档案风格界面：冷灰纸感、竖向书脊、黑白颗粒剧照、零圆角发丝框与菱形 NOW PLAYING 徽章
             - 新增统一设计 Token 文件 `SpineStillTokens.kt`，颜色、字体、间距、描边与动效集中管理
             - 完整保留每日一言、7 种桌面小组件、定时刷新、轻触换句/双击收藏、同步/独立模式、本地收藏与设置项
+            - 支持自动检查 GitHub Release 更新，设置页 / 关于页可手动检查并前往下载新版本 APK
             - 自动构建并上传 debug APK
           files: dist/ZhaoMuJian-${{ github.ref_name }}-debug.apk

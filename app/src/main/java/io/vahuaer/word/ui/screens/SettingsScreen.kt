@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.vahuaer.word.BuildConfig
 import io.vahuaer.word.R
 import io.vahuaer.word.data.QuoteAlignment
 import io.vahuaer.word.data.WidgetSettings
@@ -84,11 +85,13 @@ private val transparentColorPresets = listOf(
 @Composable
 fun SettingsScreen(
     viewModel: AppViewModel,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onMessage: (String) -> Unit
 ) {
     val colors = SpineTheme.colors
     val type = SpineTheme.type
     val settings = viewModel.settings
+    val openUpdateDownload = rememberUpdateOpener(onMessage)
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
@@ -369,6 +372,16 @@ fun SettingsScreen(
                     style = SpineButtonStyle.Primary,
                     icon = Icons.Outlined.Refresh,
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        item {
+            SettingsSection(index = "09", title = "软件更新") {
+                UpdateSectionBody(
+                    viewModel = viewModel,
+                    currentVersion = BuildConfig.VERSION_NAME,
+                    onOpenDownload = openUpdateDownload
                 )
             }
         }
